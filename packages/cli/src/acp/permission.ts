@@ -9,6 +9,7 @@ import { Effect, Option, Schema } from "effect"
 import { ACPChild } from "./child"
 import { ACPClient } from "./client"
 import type { ACPConnection } from "./connection"
+import { readFile } from "node:fs/promises"
 import {
   absolutePath,
   canonicalName,
@@ -95,7 +96,7 @@ export const withCompletedDiffs = Effect.fnUntraced(function* (
     (file) =>
       Effect.gen(function* () {
         const path = absolutePath(file.file, cwd)
-        const newText = file.status === "deleted" ? "" : yield* Effect.tryPromise(() => Bun.file(path).text())
+        const newText = file.status === "deleted" ? "" : yield* Effect.tryPromise(() => readFile(path, "utf8"))
         if (file.status === "added") return [diff(path, null, newText)]
         // A file name with a newline breaks the patch header, and `parsePatch` throws on it.
         const recorded = (yield* Effect.try(() => parsePatch(file.patch)))[0]
@@ -137,7 +138,7 @@ const permissionPreviews = Effect.fnUntraced(function* (
     (file) =>
       Effect.gen(function* () {
         const path = absolutePath(file.file, cwd)
-        const oldText = file.status === "added" ? null : yield* Effect.tryPromise(() => Bun.file(path).text())
+        const oldText = file.status === "added" ? null : yield* Effect.tryPromise(() => readFile(path, "utf8"))
         const newText = yield* Effect.try(() => applyPatch(oldText ?? "", file.patch))
         return newText === false ? [] : [diff(path, oldText, newText)]
       }),
@@ -153,7 +154,7 @@ function patchPreviews(input: ToolInput, cwd: string) {
       Effect.gen(function* () {
         const path = absolutePath(hunk.path, cwd)
         if (hunk.type === "add") return diff(path, null, hunk.contents)
-        const oldText = yield* Effect.tryPromise(() => Bun.file(path).text())
+        const oldText = yield* Effect.tryPromise(() => readFile(path, "utf8"))
         if (hunk.type === "delete") return diff(path, oldText, "")
         const derived = yield* Effect.try(() => Patch.derive(hunk.path, hunk.chunks, oldText))
         return diff(hunk.movePath ? absolutePath(hunk.movePath, cwd) : path, oldText, derived.content)

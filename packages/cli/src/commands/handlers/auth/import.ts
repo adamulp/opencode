@@ -7,6 +7,7 @@ import { Runtime } from "../../../framework/runtime"
 import { createClient, request } from "./shared"
 import { errorMessage } from "../../../util/error"
 import { readStdin } from "../../../util/io"
+import { readFile } from "node:fs/promises";
 
 export default Runtime.handler(
   Commands.commands.auth.commands.import,
@@ -15,7 +16,7 @@ export default Runtime.handler(
       const file = Option.getOrUndefined(input.file)
       if (!file && process.stdin.isTTY)
         return yield* Effect.fail(new Error("Pipe auth export output into stdin or pass a file to import"))
-      const text = yield* request(() => (file ? Bun.file(file).text() : readStdin()))
+      const text = yield* request(() => (file ? readFile(file, "utf8") : readStdin()))
       const credentials = yield* Schema.decodeUnknownEffect(
         Schema.fromJsonString(Schema.Array(CredentialLegacy.Entry)),
       )(text)

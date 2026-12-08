@@ -4,6 +4,8 @@ import { Global } from "@opencode/util/global"
 import { Effect, FileSystem, Queue } from "effect"
 import { Session } from "node:inspector"
 import path from "node:path"
+import { mkdir, writeFile } from "node:fs/promises";
+import { dirname } from "node:path";
 
 export const listen = Effect.gen(function* () {
   const global = yield* Global.Service
@@ -51,7 +53,7 @@ function run<A, E, R>(file: string, effect: Effect.Effect<A, E, R>) {
             session.post("Profiler.stop", (error, result) => {
               session.disconnect()
               if (error) return reject(error)
-              Bun.write(target, JSON.stringify(result.profile)).then(() => resolve(), reject)
+              mkdir(dirname(target), { recursive: true }).then(() => writeFile(target, JSON.stringify(result.profile, "utf8"))).then(() => resolve(), reject)
             })
           }),
       ).pipe(

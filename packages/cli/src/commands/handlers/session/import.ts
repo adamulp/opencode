@@ -7,6 +7,7 @@ import path from "node:path"
 import { Commands } from "../../commands"
 import { Runtime } from "../../../framework/runtime"
 import { ServerConnection } from "../../../services/server-connection"
+import { readFile } from "node:fs/promises";
 
 export default Runtime.handler(
   Commands.commands.session.commands.import,
@@ -18,7 +19,7 @@ export default Runtime.handler(
               if (!response.ok) throw new Error(`Failed to fetch session data: ${response.statusText}`)
               return response.text()
             })
-          : Bun.file(input.file).text(),
+          : readFile(input.file, "utf8"),
       catch: (cause) =>
         new Error(`Failed to read session data: ${cause instanceof Error ? cause.message : String(cause)}`),
     })
