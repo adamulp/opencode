@@ -1,6 +1,3 @@
-Markdown
-
-````
 # OpenCode Node.js Bundle — Checkpoint
 
 ## Goal & Status
@@ -18,7 +15,7 @@ Markdown
    }
 3. Added some pnpm yaml
 4. Removed some Bun api stuff
-````
+
 
 ## **Working Build Command**
 
