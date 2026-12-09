@@ -14,7 +14,7 @@
      run,
    }
 3. Added some pnpm yaml
-4. Removed some Bun api stuff
+4. Removed some Bun api stuff; lots of Bun remnants persist due to dependency chain of the CLI.
 
 
 ## **Working Build Command**
