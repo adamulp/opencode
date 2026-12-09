@@ -2,7 +2,7 @@
 
 ## Goal & Status
 - **Goal:** Run OpenCode CLI without Bun on a Linux host lacking SSE4.1/4.2 CPU support, using Node.js v22+ and a single-file ESM bundle (`opencode-cli.mjs`) to drop into the extracted `.deb` package (`/opt/OpenCode/resources/opencode-cli`).
-- **Status:** `opencode-cli.mjs` builds cleanly (~42.8 MB) and executes `node ./opencode-cli.mjs --help` successfully on Node.js v22.23.5.
+- **Status:** `opencode-cli.mjs` builds cleanly (~42.8 MB) and executes `node ./opencode-cli.mjs --help` successfully on Node.js v22.23.5. Otherwise, code is non-functional at present.
 
 ## Source Patches Applied
 1. **`opencode/packages/cli/src/acp/permission.ts`:** Moved `import { readFile } from "node:fs/promises"` to its own top-level import line outside the multi-line `./tool` import block.
@@ -43,4 +43,5 @@ NODE_PATH=./opencode/node_modules npx --yes esbuild ./opencode/packages/cli/src/
 3. **Target deployment & .deb repack:**  
    * Test official linux-x64 Node.js v22+ tarball binary (not Snap) \+ opencode-cli.mjs on the non-SSE4 CPU to confirm no SIGILL.  
    * Wrap execution with \#\!/bin/sh \+ exec /path/to/node \--no-warnings /opt/OpenCode/resources/opencode-cli.mjs "\$@" when repacking the .deb.
+4. Fix various issues after analysis for global Bun replacement.
 
