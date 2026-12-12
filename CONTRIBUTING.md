@@ -31,6 +31,18 @@ bun dev [directory]
 
 `bun dev` runs the V2 CLI and TUI. Pass a directory to open another project, or `.` to open this repository.
 
+To build the Node.js CLI, install the workspace dependencies first, then use the CLI package's build script rather than
+invoking esbuild directly:
+
+```bash
+bun install
+bun run --cwd packages/cli build:node --single
+```
+
+This builds the CLI for the current platform. To build and verify only the JavaScript bundle, use `--bundle-only`
+instead of `--single`. The build script supplies the Vite configuration and workspace aliases that a standalone
+`npx esbuild` command does not.
+
 To test a development TUI against your installed OpenCode V2 background service and live sessions:
 
 ```bash
