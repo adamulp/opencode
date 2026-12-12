@@ -1,7 +1,30 @@
+const MIME_BY_EXT: Record<string, string> = {
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".gif": "image/gif",
+  ".webp": "image/webp",
+  ".svg": "image/svg+xml",
+  ".pdf": "application/pdf",
+  ".json": "application/json",
+  ".txt": "text/plain",
+  ".html": "text/html",
+  ".css": "text/css",
+  ".js": "text/javascript",
+  ".ts": "text/typescript",
+  ".md": "text/markdown",
+};
+
+function inferMimeType(filePath: string): string {
+  const ext = extname(filePath).toLowerCase();
+  return MIME_BY_EXT[ext] ?? "application/octet-stream";
+}
+
 import type { ContentBlock, ContentChunk, ResourceLink } from "@agentclientprotocol/sdk"
 import path from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 import { Result } from "effect"
+import { extname } from "node:path";
 
 export type PromptPart =
   | { readonly type: "text"; readonly text: string; readonly synthetic?: boolean; readonly ignored?: boolean }
@@ -52,7 +75,7 @@ function contentBlockToParts(block: ContentBlock): PromptPart[] {
       }
       const filename = filenameFromUri(block.resource.uri) ?? "file"
       // ACP makes `mimeType` optional, so infer it from the name rather than dropping the bytes.
-      const mime = block.resource.mimeType || Bun.file(filename).type.split(";")[0] || "application/octet-stream"
+      const mime = block.resource.mimeType || inferMimeType(filename).split(";")[0] || "application/octet-stream"
       return [
         {
           type: "file",

@@ -112,4 +112,8 @@ function provide(node: Spec.Any, handlers: ReadonlyArray<LazyHandler>): Provided
   ) as ProvidedCommand
 }
 
-export * as Runtime from "./runtime"
+export const Runtime = {
+  handler,
+  handlers,
+  run,
+}

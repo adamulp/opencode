@@ -1,5 +1,6 @@
 import path from "path"
 import { appendFile, mkdir, readFile, rename, rm, writeFile } from "fs/promises"
+import { setTimeout } from "node:timers/promises"
 
 export function readText(filePath: string) {
   return readFile(filePath, "utf8")
@@ -49,7 +50,7 @@ function serialized(filePath: string, write: () => Promise<void>) {
 async function replace(source: string, target: string, attempt = 0): Promise<void> {
   return rename(source, target).catch(async (error) => {
     if (attempt >= 20 || !["EPERM", "EACCES", "EBUSY"].includes(error?.code)) throw error
-    await Bun.sleep(10)
+    await setTimeout(10)
     return replace(source, target, attempt + 1)
   })
 }

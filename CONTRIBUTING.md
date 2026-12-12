@@ -31,6 +31,27 @@ bun dev [directory]
 
 `bun dev` runs the V2 CLI and TUI. Pass a directory to open another project, or `.` to open this repository.
 
+To build a Node.js CLI bundle without Bun, install the workspace dependencies and run esbuild from the repository root.
+Use `--ignore-scripts` because workspace lifecycle scripts may invoke Bun:
+
+```bash
+pnpm install --ignore-scripts
+npx --yes esbuild packages/cli/src/index.ts \
+  --bundle \
+  --platform=node \
+  --format=esm \
+  --target=node22 \
+  --main-fields=module,main \
+  --banner:js='import { createRequire as __opencodeCreateRequire } from "node:module"; const require = __opencodeCreateRequire(import.meta.url);' \
+  --jsx=automatic \
+  --jsx-import-source=@opentui/solid \
+  --external:virtual:opencode-app-assets \
+  --loader:.node=empty \
+  --outfile=./opencode-cli.mjs
+```
+
+The output is `opencode-cli.mjs` in the repository root.
+
 To test a development TUI against your installed OpenCode V2 background service and live sessions:
 
 ```bash

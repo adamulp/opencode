@@ -1,6 +1,10 @@
+const __bun_free_dir = dirname(fileURLToPath(import.meta.url));
 import { expect, test } from "bun:test"
 import { createServer } from "node:net"
 import path from "node:path"
+import { dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { spawn } from "node:child_process";
 
 test("the executable askpass branch returns only the response, without CLI output", async () => {
   const requests: string[] = []
@@ -14,7 +18,7 @@ test("the executable askpass branch returns only the response, without CLI outpu
   const address = server.address()
   if (!address || typeof address === "string") throw new Error("missing listener")
   try {
-    const child = Bun.spawn([process.execPath, path.join(import.meta.dir, "index.ts"), "Enter passphrase:"], {
+    const child = spawn([process.execPath, path.join(__bun_free_dir, "index.ts"), "Enter passphrase:"], {
       env: {
         ...process.env,
         OPENCODE_SSH_ASKPASS_PORT: String(address.port),
@@ -50,7 +54,7 @@ test("a response split inside a multi-byte character is written intact", async (
   const address = server.address()
   if (!address || typeof address === "string") throw new Error("missing listener")
   try {
-    const child = Bun.spawn([process.execPath, path.join(import.meta.dir, "index.ts"), "Enter passphrase:"], {
+    const child = spawn([process.execPath, path.join(__bun_free_dir, "index.ts"), "Enter passphrase:"], {
       env: { ...process.env, OPENCODE_SSH_ASKPASS_PORT: String(address.port), OPENCODE_SSH_ASKPASS_TOKEN: "fixture" },
       stdout: "pipe",
       stderr: "pipe",
