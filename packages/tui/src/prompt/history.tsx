@@ -1,4 +1,5 @@
 import path from "path"
+import { createHash } from "node:crypto"
 import { existsSync, mkdirSync, renameSync, utimesSync, writeFileSync } from "node:fs"
 import { readdir, rm, stat } from "node:fs/promises"
 import { pathToFileURL } from "node:url"
@@ -168,7 +169,7 @@ function isServerFile(file: PromptFile) {
 // Named for its content, written once. A video that cannot be written keeps its bytes rather than being dropped.
 function writeVideo(directory: string, base64: string, mime: string) {
   const bytes = Buffer.from(base64, "base64")
-  const file = path.join(directory, Bun.SHA256.hash(bytes, "hex") + keptVideoExtension(mime))
+  const file = path.join(directory, createHash("sha256").update(bytes).digest("hex") + keptVideoExtension(mime))
   const temporary = `${file}.${crypto.randomUUID()}.tmp`
   try {
     if (existsSync(file)) return file

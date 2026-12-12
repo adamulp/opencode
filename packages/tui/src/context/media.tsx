@@ -6,6 +6,7 @@ import {
   type Renderable,
   type TimerHandle,
 } from "@opentui/core"
+import { createHash } from "node:crypto"
 import { useRenderer } from "@opentui/solid"
 import { createContext, createEffect, createSignal, on, onCleanup, Show, useContext, type JSX } from "solid-js"
 import { createMediaFiles } from "../component/media/file"
@@ -298,7 +299,7 @@ function underHidden(element: Renderable) {
 
 // A file however it is spelled, or a hash of other URIs, so a data: URI of many megabytes is not kept as a key.
 function durationKey(item: MediaItem) {
-  return mediaFileKey(item) ?? Bun.hash(item.uri).toString(36)
+  return mediaFileKey(item) ?? createHash("sha256").update(item.uri).digest("hex").slice(0, 16)
 }
 
 function sameKeys(a: ReadonlySet<string>, b: ReadonlySet<string>) {

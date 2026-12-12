@@ -1,6 +1,7 @@
-import { stat } from "node:fs/promises"
+import { open, stat } from "node:fs/promises"
 import path from "node:path"
 import { pathToFileURL } from "node:url"
+import { FSUtil } from "@opencode/util/fs-util"
 
 // Bound filesystem work per terminal paste; the byte budget also bounds staged data.
 const MAX_PASTED_FILEPATHS = 32
@@ -119,7 +120,7 @@ export async function readKeptAttachments<T extends KeptFile>(
       if (!file.path) return name
       const content = await readFileBounded(file.path, MAX_LOCAL_ATTACHMENT_BYTES).catch(() => undefined)
       if (!content) return name
-      const type = Bun.file(file.path).type
+      const type = FSUtil.mimeType(file.path)
       const mime = type.startsWith("video/") ? type : `video/${path.extname(file.path).slice(1).toLowerCase()}`
       return { ...file, uri: `data:${mime};base64,${content.toString("base64")}` }
     }),
@@ -147,7 +148,7 @@ export function promptFilesForServer<T extends KeptFile>(
 /** The local path of a `file://` uri whose extension names a video of any type. */
 export function videoFilePath(uri: string) {
   const file = decodeFileURL(uri, process.platform)
-  return file && Bun.file(file).type.startsWith("video/") ? file : undefined
+  return file && FSUtil.mimeType(file).startsWith("video/") ? file : undefined
 }
 
 const mimeTypes: Record<string, string> = {
@@ -172,12 +173,22 @@ export function keptVideoExtension(mime: string) {
 }
 
 async function readFileBounded(file: string, maxBytes: number) {
-  const source = Bun.file(file)
-  if (!(await source.exists())) throw new Error("Attachment does not exist")
-  if (source.size > maxBytes) throw new Error("Attachment exceeds the local file limit")
-  const content = Buffer.from(await source.slice(0, maxBytes + 1).arrayBuffer())
-  if (content.byteLength > maxBytes) throw new Error("Attachment exceeds the local file limit")
-  return content
+  const source = await open(file, "r").catch((error) => {
+    if (error instanceof Error && "code" in error && error.code === "ENOENT")
+      throw new Error("Attachment does not exist")
+    throw error
+  })
+  try {
+    const info = await source.stat()
+    if (!info.isFile()) throw new Error("Attachment does not exist")
+    if (info.size > maxBytes) throw new Error("Attachment exceeds the local file limit")
+    const content = Buffer.alloc(maxBytes + 1)
+    const { bytesRead } = await source.read(content, 0, content.byteLength, 0)
+    if (bytesRead > maxBytes) throw new Error("Attachment exceeds the local file limit")
+    return content.subarray(0, bytesRead)
+  } finally {
+    await source.close()
+  }
 }
 
 export function normalizePastedFilepath(value: string, platform: string) {

@@ -7,6 +7,7 @@ import {
   type Renderable,
   type TimerHandle,
 } from "@opentui/core"
+import { statSync } from "node:fs"
 import { useRenderer, useTerminalDimensions } from "@opentui/solid"
 import { batch, createEffect, createMemo, createSignal, For, Match, on, onCleanup, Show, Switch } from "solid-js"
 import { useNewDesigns } from "../../config"
@@ -325,7 +326,7 @@ export function MediaViewer(props: { request: MediaViewerRequest }) {
   const infoRows = () => {
     const item = current()
     const area = layout()
-    const bytes = item.path ? Bun.file(item.path).size : 0
+    const bytes = item.path ? (statSync(item.path, { throwIfNoEntry: false })?.size ?? 0) : 0
     const rows = [
       ["Name", Locale.truncateMiddle(mediaName(item), 40)],
       ["Type", item.mime || item.kind],
