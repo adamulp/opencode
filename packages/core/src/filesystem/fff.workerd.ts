@@ -8,5 +8,6 @@ const adapter = bind(undefined, "fff unavailable on workerd runtime")
 
 export const available = adapter.available
 export const create = adapter.create
+export const ready = Promise.resolve()
 
 export * as Fff from "./fff.workerd.js"
