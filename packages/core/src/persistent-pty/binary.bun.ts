@@ -1,4 +1,5 @@
 import path from "node:path"
+import { readFile } from "node:fs/promises"
 import { install } from "../util/private-executable.js"
 import asset from "./pty-binding.js"
 
@@ -14,6 +15,6 @@ export async function resolveBinary(bin: string) {
     name: "opencode-pty",
     version: embedded.version,
     sha256: embedded.sha256,
-    read: async () => new Uint8Array(await Bun.file(embedded.path).arrayBuffer()),
+    read: async () => new Uint8Array(await readFile(embedded.path)),
   })
 }
