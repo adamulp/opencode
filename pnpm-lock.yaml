@@ -228,6 +228,9 @@ importers:
       '@typescript/native':
         specifier: 'catalog:'
         version: typescript@7.1.0-beta
+      esbuild:
+        specifier: ^0.28.2
+        version: 0.28.2
       glob:
         specifier: 13.0.5
         version: 13.0.5
@@ -608,7 +611,7 @@ importers:
         version: 7.3.7(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(yaml@2.9.1)
       vite-plugin-solid:
         specifier: 'catalog:'
-        version: 2.11.10(solid-js@1.9.17)(supports-color@10.2.2)(vite@7.3.7(@types/node@26.6.11)(jiti@2.7.0))
+        version: 2.11.10(solid-js@1.9.17)(supports-color@10.2.2)(vite@7.3.7(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(yaml@2.9.1))
 
   packages/cli-rs:
     devDependencies:
@@ -1051,7 +1054,7 @@ importers:
     devDependencies:
       '@brendonovich/vite-plugin-opencode':
         specifier: 0.1.3
-        version: 0.1.3(effect@4.1.0)(solid-js@1.9.17)(supports-color@10.2.2)(vite@8.2.4(@types/node@24.12.2)(jiti@2.7.0))
+        version: 0.1.3(effect@4.1.0)(solid-js@1.9.17)(supports-color@10.2.2)(vite@8.2.4(@types/node@24.12.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       '@effect/platform-node':
         specifier: 'catalog:'
         version: 4.1.0(effect@4.1.0)(redis@6.4.0(@opentelemetry/api@1.9.1))
@@ -1114,7 +1117,7 @@ importers:
         version: 26.15.7(electron-builder-squirrel-windows@26.15.7)(supports-color@10.2.2)
       electron-vite:
         specifier: 6.0.0-beta.1
-        version: 6.0.0-beta.1(supports-color@10.2.2)(vite@8.2.4(@types/node@24.12.2)(jiti@2.7.0))
+        version: 6.0.0-beta.1(supports-color@10.2.2)(vite@8.2.4(@types/node@24.12.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       magic-string:
         specifier: 0.30.21
         version: 0.30.21
@@ -1334,7 +1337,7 @@ importers:
         version: 0.29.4(solid-js@1.9.17)
       '@tailwindcss/vite':
         specifier: 'catalog:'
-        version: 4.1.11(vite@7.3.7(@types/node@24.12.2)(jiti@2.7.0))
+        version: 4.1.11(vite@7.3.7(@types/node@24.12.2)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(yaml@2.9.1))
       '@tanstack/solid-query':
         specifier: 5.91.4
         version: 5.91.4(solid-js@1.9.17)
@@ -1355,7 +1358,7 @@ importers:
         version: 7.3.7(@types/node@24.12.2)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(yaml@2.9.1)
       vite-plugin-solid:
         specifier: 2.11.12
-        version: 2.11.12(solid-js@1.9.17)(supports-color@10.2.2)(vite@7.3.7(@types/node@24.12.2)(jiti@2.7.0))
+        version: 2.11.12(solid-js@1.9.17)(supports-color@10.2.2)(vite@7.3.7(@types/node@24.12.2)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(yaml@2.9.1))
 
   packages/latex:
     dependencies:
@@ -1517,7 +1520,7 @@ importers:
         version: 7.3.7(@types/node@24.12.2)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(yaml@2.9.1)
       vite-plugin-solid:
         specifier: 'catalog:'
-        version: 2.11.10(solid-js@1.9.17)(supports-color@10.2.2)(vite@7.3.7(@types/node@24.12.2)(jiti@2.7.0))
+        version: 2.11.10(solid-js@1.9.17)(supports-color@10.2.2)(vite@7.3.7(@types/node@24.12.2)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(yaml@2.9.1))
 
   packages/plugin-browser:
     dependencies:
@@ -1566,7 +1569,7 @@ importers:
         version: typescript@7.1.0-beta
       drizzle-orm:
         specifier: 'catalog:'
-        version: 1.0.0-rc.5-169397b(@effect/sql-sqlite-bun@4.1.0(effect@4.1.0))(@effect/sql-sqlite-node@4.1.0(effect@4.1.0))(@opentelemetry/api@1.10.0)(bun-types@1.4.3)(effect@4.1.0)(valibot@1.5.0(typescript@7.1.0-beta))(zod@4.6.7)
+        version: 1.0.0-rc.5-169397b(@cloudflare/workers-types@4.20251008.0)(@effect/sql-sqlite-bun@4.1.0(effect@4.1.0))(@effect/sql-sqlite-node@4.1.0(effect@4.1.0))(@opentelemetry/api@1.10.0)(@planetscale/database@1.19.0)(bun-types@1.4.3)(effect@4.1.0)(valibot@1.5.0(typescript@7.1.0-beta))(zod@4.6.7)
       effect:
         specifier: 'catalog:'
         version: 4.1.0
@@ -1634,7 +1637,7 @@ importers:
         version: typescript@7.1.0-beta
       drizzle-orm:
         specifier: 'catalog:'
-        version: 1.0.0-rc.5-169397b(@effect/sql-sqlite-bun@4.1.0(effect@4.1.0))(@effect/sql-sqlite-node@4.1.0(effect@4.1.0))(@opentelemetry/api@1.10.0)(bun-types@1.4.3)(effect@4.1.0)(valibot@1.5.0(typescript@7.1.0-beta))(zod@4.6.7)
+        version: 1.0.0-rc.5-169397b(@cloudflare/workers-types@4.20251008.0)(@effect/sql-sqlite-bun@4.1.0(effect@4.1.0))(@effect/sql-sqlite-node@4.1.0(effect@4.1.0))(@opentelemetry/api@1.10.0)(@planetscale/database@1.19.0)(bun-types@1.4.3)(effect@4.1.0)(valibot@1.5.0(typescript@7.1.0-beta))(zod@4.6.7)
       effect:
         specifier: 'catalog:'
         version: 4.1.0
@@ -1865,7 +1868,7 @@ importers:
         version: 7.3.7(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(yaml@2.9.1)
       vite-plugin-solid:
         specifier: 'catalog:'
-        version: 2.11.10(solid-js@1.9.17)(supports-color@10.2.2)(vite@7.3.7(@types/node@26.6.11)(jiti@2.7.0))
+        version: 2.11.10(solid-js@1.9.17)(supports-color@10.2.2)(vite@7.3.7(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(yaml@2.9.1))
 
   packages/simulation:
     dependencies:
@@ -2079,10 +2082,10 @@ importers:
         version: 7.3.7(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(yaml@2.9.1)
       vite-plugin-icons-spritesheet:
         specifier: 3.0.1
-        version: 3.0.1(vite@7.3.7(@types/node@26.6.11)(jiti@2.7.0))
+        version: 3.0.1(vite@7.3.7(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(yaml@2.9.1))
       vite-plugin-solid:
         specifier: 'catalog:'
-        version: 2.11.10(solid-js@1.9.17)(supports-color@10.2.2)(vite@7.3.7(@types/node@26.6.11)(jiti@2.7.0))
+        version: 2.11.10(solid-js@1.9.17)(supports-color@10.2.2)(vite@7.3.7(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(yaml@2.9.1))
 
   packages/util:
     dependencies:
@@ -12532,7 +12535,7 @@ snapshots:
       '@babel/core': 7.29.7(supports-color@10.2.2)
       '@babel/helper-annotate-as-pure': 7.29.17
       '@babel/helper-wrap-function': 7.29.18(supports-color@10.2.2)
-      '@babel/traverse': 7.29.17(supports-color@10.2.2)
+      '@babel/traverse': 7.29.18(supports-color@10.2.2)
     transitivePeerDependencies:
       - supports-color
 
@@ -12583,7 +12586,7 @@ snapshots:
     dependencies:
       '@babel/core': 7.29.7(supports-color@10.2.2)
       '@babel/helper-plugin-utils': 7.29.17
-      '@babel/traverse': 7.29.17(supports-color@10.2.2)
+      '@babel/traverse': 7.29.18(supports-color@10.2.2)
     transitivePeerDependencies:
       - supports-color
 
@@ -12618,7 +12621,7 @@ snapshots:
     dependencies:
       '@babel/core': 7.29.7(supports-color@10.2.2)
       '@babel/helper-plugin-utils': 7.29.17
-      '@babel/traverse': 7.29.17(supports-color@10.2.2)
+      '@babel/traverse': 7.29.18(supports-color@10.2.2)
     transitivePeerDependencies:
       - supports-color
 
@@ -12714,7 +12717,7 @@ snapshots:
       '@babel/helper-globals': 7.29.17
       '@babel/helper-plugin-utils': 7.29.17
       '@babel/helper-replace-supers': 7.29.17(@babel/core@7.29.7(supports-color@10.2.2))(supports-color@10.2.2)
-      '@babel/traverse': 7.29.17(supports-color@10.2.2)
+      '@babel/traverse': 7.29.18(supports-color@10.2.2)
     transitivePeerDependencies:
       - supports-color
 
@@ -12728,7 +12731,7 @@ snapshots:
     dependencies:
       '@babel/core': 7.29.7(supports-color@10.2.2)
       '@babel/helper-plugin-utils': 7.29.17
-      '@babel/traverse': 7.29.17(supports-color@10.2.2)
+      '@babel/traverse': 7.29.18(supports-color@10.2.2)
     transitivePeerDependencies:
       - supports-color
 
@@ -12785,7 +12788,7 @@ snapshots:
       '@babel/core': 7.29.7(supports-color@10.2.2)
       '@babel/helper-compilation-targets': 7.29.17
       '@babel/helper-plugin-utils': 7.29.17
-      '@babel/traverse': 7.29.17(supports-color@10.2.2)
+      '@babel/traverse': 7.29.18(supports-color@10.2.2)
     transitivePeerDependencies:
       - supports-color
 
@@ -12871,7 +12874,7 @@ snapshots:
       '@babel/helper-plugin-utils': 7.29.17
       '@babel/plugin-transform-destructuring': 7.29.17(@babel/core@7.29.7(supports-color@10.2.2))(supports-color@10.2.2)
       '@babel/plugin-transform-parameters': 7.29.17(@babel/core@7.29.7(supports-color@10.2.2))
-      '@babel/traverse': 7.29.17(supports-color@10.2.2)
+      '@babel/traverse': 7.29.18(supports-color@10.2.2)
     transitivePeerDependencies:
       - supports-color
 
@@ -13095,7 +13098,7 @@ snapshots:
     dependencies:
       '@babel/core': 7.29.7(supports-color@10.2.2)
       '@babel/helper-plugin-utils': 7.29.17
-      '@babel/types': 7.29.17
+      '@babel/types': 7.29.18
       esutils: 2.0.3
 
   '@babel/preset-typescript@7.27.1(@babel/core@7.29.7(supports-color@10.2.2))(supports-color@10.2.2)':
@@ -13161,7 +13164,7 @@ snapshots:
 
   '@betteroffice/xlsx@0.3.0': {}
 
-  '@brendonovich/vite-plugin-opencode@0.1.3(effect@4.1.0)(solid-js@1.9.17)(supports-color@10.2.2)(vite@8.2.4(@types/node@24.12.2)(jiti@2.7.0))':
+  '@brendonovich/vite-plugin-opencode@0.1.3(effect@4.1.0)(solid-js@1.9.17)(supports-color@10.2.2)(vite@8.2.4(@types/node@24.12.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))':
     dependencies:
       '@babel/core': 7.29.7(supports-color@10.2.2)
       '@opencode-ai/client': 0.0.0-beta-18050(effect@4.1.0)(solid-js@1.9.17)
@@ -16211,7 +16214,7 @@ snapshots:
       '@tailwindcss/oxide-win32-arm64-msvc': 4.3.3
       '@tailwindcss/oxide-win32-x64-msvc': 4.3.3
 
-  '@tailwindcss/vite@4.1.11(vite@7.3.7(@types/node@24.12.2)(jiti@2.7.0))':
+  '@tailwindcss/vite@4.1.11(vite@7.3.7(@types/node@24.12.2)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(yaml@2.9.1))':
     dependencies:
       '@tailwindcss/node': 4.1.11
       '@tailwindcss/oxide': 4.1.11
@@ -17455,6 +17458,18 @@ snapshots:
       valibot: 1.5.0(@typescript/typescript6@6.0.2)
       zod: 4.6.7
 
+  drizzle-orm@1.0.0-rc.5-169397b(@cloudflare/workers-types@4.20251008.0)(@effect/sql-sqlite-bun@4.1.0(effect@4.1.0))(@effect/sql-sqlite-node@4.1.0(effect@4.1.0))(@opentelemetry/api@1.10.0)(@planetscale/database@1.19.0)(bun-types@1.4.3)(effect@4.1.0)(valibot@1.5.0(typescript@7.1.0-beta))(zod@4.6.7):
+    optionalDependencies:
+      '@cloudflare/workers-types': 4.20251008.0
+      '@effect/sql-sqlite-bun': 4.1.0(effect@4.1.0)
+      '@effect/sql-sqlite-node': 4.1.0(effect@4.1.0)
+      '@opentelemetry/api': 1.10.0
+      '@planetscale/database': 1.19.0
+      bun-types: 1.4.3
+      effect: 4.1.0
+      valibot: 1.5.0(typescript@7.1.0-beta)
+      zod: 4.6.7
+
   drizzle-orm@1.0.0-rc.5-169397b(@cloudflare/workers-types@4.20251008.0)(@effect/sql-sqlite-bun@4.1.0(effect@4.1.0))(@effect/sql-sqlite-node@4.1.0(effect@4.1.0))(@opentelemetry/api@1.9.1)(@planetscale/database@1.19.0)(bun-types@1.4.3)(effect@4.1.0)(valibot@1.5.0(@typescript/typescript6@6.0.2))(zod@4.6.7):
     optionalDependencies:
       '@cloudflare/workers-types': 4.20251008.0
@@ -17465,16 +17480,6 @@ snapshots:
       bun-types: 1.4.3
       effect: 4.1.0
       valibot: 1.5.0(@typescript/typescript6@6.0.2)
-      zod: 4.6.7
-
-  drizzle-orm@1.0.0-rc.5-169397b(@effect/sql-sqlite-bun@4.1.0(effect@4.1.0))(@effect/sql-sqlite-node@4.1.0(effect@4.1.0))(@opentelemetry/api@1.10.0)(bun-types@1.4.3)(effect@4.1.0)(valibot@1.5.0(typescript@7.1.0-beta))(zod@4.6.7):
-    optionalDependencies:
-      '@effect/sql-sqlite-bun': 4.1.0(effect@4.1.0)
-      '@effect/sql-sqlite-node': 4.1.0(effect@4.1.0)
-      '@opentelemetry/api': 1.10.0
-      bun-types: 1.4.3
-      effect: 4.1.0
-      valibot: 1.5.0(typescript@7.1.0-beta)
       zod: 4.6.7
 
   dunder-proto@1.0.1:
@@ -17575,7 +17580,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  electron-vite@6.0.0-beta.1(supports-color@10.2.2)(vite@8.2.4(@types/node@24.12.2)(jiti@2.7.0)):
+  electron-vite@6.0.0-beta.1(supports-color@10.2.2)(vite@8.2.4(@types/node@24.12.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)):
     dependencies:
       '@babel/core': 7.29.7(supports-color@10.2.2)
       '@babel/plugin-transform-arrow-functions': 7.29.17(@babel/core@7.29.7(supports-color@10.2.2))
@@ -21610,7 +21615,7 @@ snapshots:
       '@types/unist': 3.0.3
       vfile-message: 4.0.4
 
-  vite-plugin-icons-spritesheet@3.0.1(vite@7.3.7(@types/node@26.6.11)(jiti@2.7.0)):
+  vite-plugin-icons-spritesheet@3.0.1(vite@7.3.7(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(yaml@2.9.1)):
     dependencies:
       chalk: 5.6.2
       glob: 11.1.0
@@ -21629,7 +21634,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  vite-plugin-solid@2.11.10(solid-js@1.9.17)(supports-color@10.2.2)(vite@7.3.7(@types/node@24.12.2)(jiti@2.7.0)):
+  vite-plugin-solid@2.11.10(solid-js@1.9.17)(supports-color@10.2.2)(vite@7.3.7(@types/node@24.12.2)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(yaml@2.9.1)):
     dependencies:
       '@babel/core': 7.29.17(supports-color@10.2.2)
       '@types/babel__core': 7.20.5
@@ -21638,11 +21643,11 @@ snapshots:
       solid-js: 1.9.17
       solid-refresh: 0.6.3(solid-js@1.9.17)(supports-color@10.2.2)
       vite: 7.3.7(@types/node@24.12.2)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(yaml@2.9.1)
-      vitefu: 1.1.4(vite@7.3.7(@types/node@24.12.2)(jiti@2.7.0))
+      vitefu: 1.1.4(vite@7.3.7(@types/node@24.12.2)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(yaml@2.9.1))
     transitivePeerDependencies:
       - supports-color
 
-  vite-plugin-solid@2.11.10(solid-js@1.9.17)(supports-color@10.2.2)(vite@7.3.7(@types/node@26.6.11)(jiti@2.7.0)):
+  vite-plugin-solid@2.11.10(solid-js@1.9.17)(supports-color@10.2.2)(vite@7.3.7(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(yaml@2.9.1)):
     dependencies:
       '@babel/core': 7.29.17(supports-color@10.2.2)
       '@types/babel__core': 7.20.5
@@ -21655,7 +21660,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  vite-plugin-solid@2.11.12(solid-js@1.9.17)(supports-color@10.2.2)(vite@7.3.7(@types/node@24.12.2)(jiti@2.7.0)):
+  vite-plugin-solid@2.11.12(solid-js@1.9.17)(supports-color@10.2.2)(vite@7.3.7(@types/node@24.12.2)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(yaml@2.9.1)):
     dependencies:
       '@babel/core': 7.29.7(supports-color@10.2.2)
       '@types/babel__core': 7.20.5
@@ -21664,7 +21669,7 @@ snapshots:
       solid-js: 1.9.17
       solid-refresh: 0.6.3(solid-js@1.9.17)(supports-color@10.2.2)
       vite: 7.3.7(@types/node@24.12.2)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(yaml@2.9.1)
-      vitefu: 1.1.4(vite@7.3.7(@types/node@24.12.2)(jiti@2.7.0))
+      vitefu: 1.1.4(vite@7.3.7(@types/node@24.12.2)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(yaml@2.9.1))
     transitivePeerDependencies:
       - supports-color
 
@@ -21785,7 +21790,7 @@ snapshots:
       terser: 5.51.4
       yaml: 2.9.1
 
-  vitefu@1.1.4(vite@7.3.7(@types/node@24.12.2)(jiti@2.7.0)):
+  vitefu@1.1.4(vite@7.3.7(@types/node@24.12.2)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(yaml@2.9.1)):
     optionalDependencies:
       vite: 7.3.7(@types/node@24.12.2)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(yaml@2.9.1)
 
