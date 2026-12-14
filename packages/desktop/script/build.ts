@@ -6,11 +6,9 @@ import { copyBuiltCliToResources, downloadCliToResources, getCurrentCli, resolve
 import { verifyBundles } from "./verify-bundles"
 
 // Prepares resources/ (icons, metainfo, the bundled CLI) for OPENCODE_CHANNEL and builds the app into out/.
-// The CLI comes from ../cli/dist when it holds the target; otherwise dev downloads the published dev CLI,
-// beta the beta CLI, and prod fails.
+// Prefer a local Node SEA CLI. Build it for Node SEA targets when absent; darwin-x64 remains on the existing CLI
+// distribution because Node 26 SEA does not support it.
 const dir = path.resolve(import.meta.dir, "..")
-
-const cli = path.resolve(dir, "../cli/dist")
 
 const channel = resolveChannel()
 
@@ -20,14 +18,20 @@ await $`bun ./script/copy-icons.ts ${channel}`
 
 await $`bun ./script/copy-metainfo.ts ${channel}`
 
-const built = await exists(path.join(cli, getCurrentCli().package.replace("@opencode/", "")))
+const target = getCurrentCli()
+const cli = path.resolve(dir, "../cli/dist", ...(target.distribution === "node" ? ["node"] : []))
+const built = await exists(path.join(cli, target.package.replace("@opencode/", "")))
 
-if (channel === "prod" && !built)
+if (!built && target.distribution === "node") await $`bun run --cwd ../cli build:node --single`
+
+const available = built || (await exists(path.join(cli, target.package.replace("@opencode/", ""))))
+
+if (channel === "prod" && !available)
   throw new Error(`Production desktop builds bundle the CLI from ${cli}; build it first`)
 
-if (built) await copyBuiltCliToResources(cli)
+if (available) await copyBuiltCliToResources(cli)
 
-if (!built) await downloadCliToResources(channel === "beta" ? "beta" : undefined)
+if (!available) await downloadCliToResources(channel === "beta" ? "beta" : undefined)
 
 await $`bunx electron-vite build`
 

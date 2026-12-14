@@ -17,7 +17,7 @@ import { constants, homedir, hostname, setPriority, tmpdir } from "node:os"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { prepareDevElectron } from "./dev-electron"
-import { downloadCliToResources, windowsify } from "./utils"
+import { downloadCliToResources, getCurrentCli, windowsify } from "./utils"
 
 type ServerSource = { type: "build" } | { type: "download"; version: string }
 
@@ -71,18 +71,46 @@ async function prepareDevServer(source: ServerSource) {
     return downloadCliToResources(source.version, windowsify("resources/opencode-cli-dev"))
   }
 
-  process.env.OPENCODE_DESKTOP_CLI_DEV = join(import.meta.dirname, "../../cli")
+  process.env.OPENCODE_DESKTOP_CLI_DEV = await buildDevelopmentCli()
 }
 
 async function prepareServer(source: ServerSource) {
   if (source.type === "download")
     return downloadCliToResources(source.version, windowsify("resources/opencode-cli-dev"))
   buildWebUi()
-  process.env.OPENCODE_DESKTOP_CLI_DEV = join(import.meta.dirname, "../../cli")
+  process.env.OPENCODE_DESKTOP_CLI_DEV = await buildDevelopmentCli()
 
   if (process.platform !== "win32") return
   process.env.OPENCODE_DESKTOP_WSL_CLI_BUILD = join(import.meta.dirname, "../../cli/script/build.ts")
   process.env.OPENCODE_DESKTOP_WSL_CLI_OUTPUT = join(import.meta.dirname, "../resources/opencode-cli-wsl")
+}
+
+async function buildDevelopmentCli() {
+  const target = getCurrentCli()
+  const cli = join(import.meta.dirname, "../../cli")
+
+  if (target.os !== process.platform || target.cpu !== process.arch) {
+    throw new Error(`Cannot run the ${target.target} development CLI on ${process.platform}/${process.arch}`)
+  }
+
+  if (target.distribution === "cli") {
+    process.env.OPENCODE_DESKTOP_CLI_DEV_BUN = "1"
+    return cli
+  }
+
+  process.env.OPENCODE_DESKTOP_CLI_DEV_BUN = "0"
+  await $`bun run --cwd ${cli} build:node --single`
+
+  const executable = join(
+    cli,
+    "dist/node",
+    target.package.replace("@opencode/", ""),
+    "bin",
+    `${target.binary}${target.os === "win32" ? ".exe" : ""}`,
+  )
+
+  if (!existsSync(executable)) throw new Error(`Node CLI build did not produce an executable: ${executable}`)
+  return executable
 }
 
 // The source CLI serves packages/app/dist only to paired devices, and nothing on the way to the

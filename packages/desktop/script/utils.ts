@@ -19,40 +19,59 @@ export function resolveChannel(): Channel {
   return "dev"
 }
 
-export const CLI_BINARIES: Array<{ target: string; package: string; os: string; cpu: string }> = [
+export const CLI_BINARIES: Array<{
+  target: string
+  package: string
+  binary: string
+  distribution: "node" | "cli"
+  os: string
+  cpu: string
+}> = [
   {
     target: "darwin-arm64",
-    package: "@opencode/cli-darwin-arm64",
+    package: "@opencode/cli-node-darwin-arm64",
+    binary: "opencode2-node",
+    distribution: "node",
     os: "darwin",
     cpu: "arm64",
   },
   {
     target: "darwin-x64",
     package: "@opencode/cli-darwin-x64-baseline",
+    binary: "opencode",
+    distribution: "cli",
     os: "darwin",
     cpu: "x64",
   },
   {
     target: "windows-arm64",
-    package: "@opencode/cli-windows-arm64",
+    package: "@opencode/cli-node-windows-arm64",
+    binary: "opencode2-node",
+    distribution: "node",
     os: "win32",
     cpu: "arm64",
   },
   {
     target: "windows-x64",
-    package: "@opencode/cli-windows-x64-baseline",
+    package: "@opencode/cli-node-windows-x64",
+    binary: "opencode2-node",
+    distribution: "node",
     os: "win32",
     cpu: "x64",
   },
   {
     target: "linux-x64",
-    package: "@opencode/cli-linux-x64-baseline",
+    package: "@opencode/cli-node-linux-x64",
+    binary: "opencode2-node",
+    distribution: "node",
     os: "linux",
     cpu: "x64",
   },
   {
     target: "linux-arm64",
-    package: "@opencode/cli-linux-arm64",
+    package: "@opencode/cli-node-linux-arm64",
+    binary: "opencode2-node",
+    distribution: "node",
     os: "linux",
     cpu: "arm64",
   },
@@ -109,7 +128,7 @@ export async function copyBuiltCliToResources(root: string, dest = windowsify("r
 // 200 MB binary on first launch.
 async function copyCliToResources(pkg: string, dest: string) {
   const cli = getCurrentCli()
-  await copyFile(join(pkg, "bin", cli.os === "win32" ? "opencode.exe" : "opencode"), dest)
+  await copyFile(join(pkg, "bin", `${cli.binary}${cli.os === "win32" ? ".exe" : ""}`), dest)
   await prepareCli(dest)
 
   const manifest = Option.getOrUndefined(

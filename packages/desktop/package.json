@@ -12,7 +12,8 @@
   "scripts": {
     "typecheck": "bun check --no-script -b",
     "typecheck:tsc": "tsc -b",
-    "test": "bun test --timeout 30000",
+    "test": "bun test --timeout 30000 && node script/test-desktop-cli.mjs",
+    "test:desktop-cli": "node script/test-desktop-cli.mjs",
     "dev": "bun run script/dev.ts",
     "migration": "bun run script/migration.ts",
     "build": "bun run script/build.ts",

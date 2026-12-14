@@ -28,11 +28,15 @@ Both read the same environment as every other release package:
 | `OPENCODE_TARGET`  | `darwin-arm64`, `darwin-x64`, `windows-arm64`, `windows-x64`, `linux-x64`, `linux-arm64`. Defaults to the host. |
 
 The CLI is placed outside `app.asar` in the application's resources directory, and packaging fails if it is missing.
-`bun run build` uses `packages/cli/dist` when that holds the target's CLI. Otherwise `dev` (and `local`, unset or unrecognized)
-downloads the published dev CLI, `beta` downloads the beta CLI, and `prod`/`latest` fail.
+`bun run build` uses the target package under `packages/cli/dist` when present (Node SEA variants live under `dist/node`).
+Otherwise, it builds the standalone Node SEA CLI for supported targets before staging it into `resources/`. To build the
+host CLI separately, run `./script/build-cli.sh` from the repository root. On Node SEA targets, the packaged app runs
+the standalone Node executable, not Bun. The `darwin-x64` target remains on the existing Bun-based CLI distribution
+because Node 26 SEA does not support it.
 
-`bun dev` is separate from packaging: it uses local renderer/server mode, the dev app identity, and the CLI source by
-default. `bun dev --download-server <version>` instead downloads that CLI version for local development.
+`bun dev` is separate from packaging: it uses local renderer/server mode and the dev app identity. On Node SEA-supported
+hosts it builds and runs a standalone Node CLI from local sources; `darwin-x64` retains its Bun-based CLI fallback.
+`bun dev --download-server <version>` instead downloads that CLI version for local development.
 
 ## Beta channel
 
