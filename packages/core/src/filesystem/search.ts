@@ -236,8 +236,9 @@ const layer = (options?: Options) =>
       // fff indexes a directory on the server's own disk in-process, so only the server's own environment can use it.
       // Ripgrep routes through the Location environment spawner.
       if (!environment.local) return ripgrepLayer
-      if (options?.fff === false || (options?.fff === undefined && process.platform === "win32") || !Fff.available())
-        return ripgrepLayer
+      if (options?.fff === false || (options?.fff === undefined && process.platform === "win32")) return ripgrepLayer
+      yield* Effect.promise(() => Fff.ready)
+      if (!Fff.available()) return ripgrepLayer
       // Non-VCS locations can contain many repositories, so avoid eagerly content-indexing the entire aggregate tree.
       return location.vcs && !Protected.isHome(location.directory) ? fffLayer : ripgrepLayer
     }),

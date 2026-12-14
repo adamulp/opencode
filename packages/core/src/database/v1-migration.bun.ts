@@ -12,9 +12,10 @@ import { EventSequenceTable } from "../event/sql.js"
 import { eq, sql } from "drizzle-orm"
 import { Global } from "@opencode/util/global"
 import { FSUtil } from "@opencode/util/fs-util"
+import { createHash } from "node:crypto"
 import { existsSync } from "node:fs"
 import path from "node:path"
-import type { Database as SQLiteDatabase } from "bun:sqlite"
+import type { DatabaseSync as SQLiteDatabase } from "node:sqlite"
 import { Agent } from "@opencode/schema/agent"
 import { Project } from "../project.js"
 import { AbsolutePath } from "../schema.js"
@@ -805,8 +806,8 @@ function nextPath(options: Options, data: string) {
 function openNextDatabase(sourcePath: string) {
   return Effect.acquireRelease(
     Effect.gen(function* () {
-      const sqlite = yield* Effect.promise(() => import("bun:sqlite"))
-      return new sqlite.Database(sourcePath, { readonly: true, strict: true })
+      const sqlite = yield* Effect.promise(() => import("node:sqlite"))
+      return new sqlite.DatabaseSync(sourcePath, { readOnly: true })
     }),
     (source) => Effect.sync(() => source.close()),
   )
@@ -818,7 +819,7 @@ function countNextSessions(sourcePath: string | undefined) {
     Effect.gen(function* () {
       const source = yield* openNextDatabase(sourcePath)
       if (!isNextDatabase(source)) return 0
-      return source.query<{ value: number }, []>("SELECT COUNT(*) AS value FROM session").get()?.value ?? 0
+      return (source.prepare("SELECT COUNT(*) AS value FROM session").get() as { value: number } | undefined)?.value ?? 0
     }),
   )
 }
@@ -836,10 +837,11 @@ function importNextDatabase(
         yield* Effect.logWarning("Skipped incompatible opencode-next.db", { path: sourcePath })
         return
       }
-      source.run("BEGIN")
+      source.exec("BEGIN")
+      let transaction = true
       yield* Effect.addFinalizer(() =>
         Effect.sync(() => {
-          if (source.inTransaction) source.run("ROLLBACK")
+          if (transaction) source.exec("ROLLBACK")
         }),
       )
       const projects = new Map(
@@ -856,11 +858,10 @@ function importNextDatabase(
           })
         }
         const messages = source
-          .query<
-            NextMessage,
-            [string]
-          >("SELECT id, session_id, type, seq, time_created, time_updated, data FROM session_message WHERE session_id = ? ORDER BY seq")
-          .all(session.id)
+          .prepare(
+            "SELECT id, session_id, type, seq, time_created, time_updated, data FROM session_message WHERE session_id = ? ORDER BY seq",
+          )
+          .all(session.id) as NextMessage[]
         yield* db
           .transaction((tx) =>
             Effect.gen(function* () {
@@ -928,7 +929,8 @@ function importNextDatabase(
         onProgress(index + 1)
         yield* Effect.yieldNow
       }
-      source.run("COMMIT")
+      source.exec("COMMIT")
+      transaction = false
     }),
   )
 }
@@ -936,9 +938,9 @@ function importNextDatabase(
 function isNextDatabase(source: SQLiteDatabase) {
   const tables = new Set(
     source
-      .query<{ name: string }, []>("SELECT name FROM sqlite_master WHERE type = 'table'")
+      .prepare("SELECT name FROM sqlite_master WHERE type = 'table'")
       .all()
-      .map((table) => table.name),
+      .map((table) => (table as { name: string }).name),
   )
   return tables.has("project") && tables.has("session") && tables.has("session_message")
 }
@@ -946,9 +948,9 @@ function isNextDatabase(source: SQLiteDatabase) {
 function selectNextRows<A>(source: SQLiteDatabase, table: "project" | "session", definition: NextColumns<A>) {
   const columns = new Set(
     source
-      .query<{ name: string }, [string]>("SELECT name FROM pragma_table_info(?)")
+      .prepare("SELECT name FROM pragma_table_info(?)")
       .all(table)
-      .map((column) => column.name),
+      .map((column) => (column as { name: string }).name),
   )
   const missing = Object.entries(definition)
     .filter(([column, strategy]) => strategy === "required" && !columns.has(column))
@@ -968,8 +970,8 @@ function selectNextRows<A>(source: SQLiteDatabase, table: "project" | "session",
     return `NULL AS "${column}"`
   })
   return source
-    .query<A, []>(`SELECT ${projection.join(", ")} FROM "${table}"${table === "session" ? ' ORDER BY "id" DESC' : ""}`)
-    .all()
+    .prepare(`SELECT ${projection.join(", ")} FROM "${table}"${table === "session" ? ' ORDER BY "id" DESC' : ""}`)
+    .all() as A[]
 }
 
 function row(
@@ -1167,7 +1169,7 @@ function syntheticID(source: string, used: Set<string>) {
   const prefix = source.slice(0, 16)
   const alphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
   for (let salt = 0; ; salt++) {
-    const hex = new Bun.CryptoHasher("sha256").update(`v1-synthetic:${source}${salt ? `:${salt}` : ""}`).digest("hex")
+    const hex = createHash("sha256").update(`v1-synthetic:${source}${salt ? `:${salt}` : ""}`).digest("hex")
     let value = BigInt(`0x${hex}`)
     let suffix = ""
     while (suffix.length < 14) {

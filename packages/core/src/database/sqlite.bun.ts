@@ -1,6 +1,5 @@
-import { SQLiteError } from "bun:sqlite"
-import { SqliteClient } from "@effect/sql-sqlite-bun"
-import { Layer } from "effect"
+import { SqliteClient } from "@effect/sql-sqlite-node"
+import { Layer, Option, Schema } from "effect"
 import type { SqlClient } from "effect/sql"
 
 // Opening the database can only fail on a broken file or a lock held past
@@ -8,5 +7,14 @@ import type { SqlClient } from "effect/sql"
 export const sqliteLayer = (config: SqliteClient.SqliteClientConfig): Layer.Layer<SqlClient.SqlClient> =>
   Layer.orDie(SqliteClient.layer(config))
 
-// bun:sqlite throws SQLiteError, whose errno is SQLite's extended result code.
-export const resultCode = (cause: unknown) => (cause instanceof SQLiteError ? cause.errno : undefined)
+// node:sqlite has no error class: SQLite failures are an Error marked ERR_SQLITE_ERROR that carries SQLite's extended
+// result code in errcode.
+const decodeDriverError = Schema.decodeUnknownOption(
+  Schema.Struct({ code: Schema.Literal("ERR_SQLITE_ERROR"), errcode: Schema.Number }),
+)
+
+export const resultCode = (cause: unknown) =>
+  decodeDriverError(cause).pipe(
+    Option.map((error) => error.errcode),
+    Option.getOrUndefined,
+  )

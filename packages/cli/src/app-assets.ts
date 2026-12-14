@@ -1,5 +1,5 @@
 import { Effect, FileSystem, Option } from "effect"
-import { readFileSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import path from "node:path"
 import { brotliDecompressSync } from "node:zlib"
 import { AppArchive } from "./app-archive"
@@ -25,7 +25,8 @@ export const load = Effect.fn("cli.app-assets.load")(function* () {
 
 const sourceAssets = Effect.fnUntraced(function* () {
   const fs = yield* FileSystem.FileSystem
-  const root = path.resolve(import.meta.dirname, "../../app/dist")
+  const root = appDist(import.meta.dirname)
+  if (!root) return yield* Effect.fail(new Error("Web UI source assets are missing from the CLI build"))
   const files = yield* fs.readDirectory(root, { recursive: true })
   const assets = Object.fromEntries(
     (yield* Effect.forEach(
@@ -40,6 +41,14 @@ const sourceAssets = Effect.fnUntraced(function* () {
   )
   return lazy(assets, (key) => readFileSync(assets[key]!))
 })
+
+function appDist(directory: string): string | undefined {
+  const candidate = path.join(directory, "packages/app/dist")
+  if (existsSync(candidate)) return candidate
+  const parent = path.dirname(directory)
+  if (parent === directory) return
+  return appDist(parent)
+}
 
 function lazy(assets: Readonly<Record<string, unknown>>, load: (key: string) => Uint8Array): AssetMap {
   // Immutable browser caching makes retaining decompressed copies in the server unnecessary.
