@@ -1,4 +1,4 @@
-This is a fork see https://github.com/adamulp/opencode/blob/remove-bun/fork_status.md for details on the fork.
+This is a fork see https://github.com/adamulp/opencode/blob/replace-bun/fork_status.md for details on the fork.
 
 Go to the original project if you want something with regular maintainers:
 https://github.com/anomalyco/opencode/releases/tag/v2.4.6
