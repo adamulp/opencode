@@ -2,16 +2,33 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+OUT_DIR="${REPO_ROOT}/build"
+OUT_FILE="${OUT_DIR}/opencode-cli.mjs"
+ENTRY="${REPO_ROOT}/packages/cli/src/index.ts"
 
-target="${OPENCODE_TARGET:-}"
-if [[ -n "$target" ]]; then
-  if [[ "$target" == "darwin-x64" ]]; then
-    printf 'The Node SEA CLI does not support the darwin-x64 target\n' >&2
-    exit 2
-  fi
-  OPENCODE_TARGET="$target" bun run --cwd "$REPO_ROOT/packages/cli" build:node
+mkdir -p "${OUT_DIR}"
+
+pnpm --dir "${REPO_ROOT}" install --ignore-scripts
+
+if [ -x "${REPO_ROOT}/node_modules/.bin/esbuild" ]; then
+  ESBUILD_BIN="${REPO_ROOT}/node_modules/.bin/esbuild"
+elif pnpm --dir "${REPO_ROOT}" exec esbuild --version >/dev/null 2>&1; then
+  ESBUILD_BIN="pnpm --dir ${REPO_ROOT} exec esbuild"
 else
-  bun run --cwd "$REPO_ROOT/packages/cli" build:node --single
+  ESBUILD_BIN="npx --yes esbuild"
 fi
 
-printf 'Built standalone Node CLI package(s) in %s/packages/cli/dist/node\n' "$REPO_ROOT"
+${ESBUILD_BIN} "${ENTRY}" \
+  --bundle \
+  --platform=node \
+  --format=esm \
+  --target=node22 \
+  --main-fields=module,main \
+  --banner:js='import { createRequire as __opencodeCreateRequire } from "node:module"; const require = __opencodeCreateRequire(import.meta.url);' \
+  --jsx=automatic \
+  --jsx-import-source=@opentui/solid \
+  --external:virtual:opencode-app-assets \
+  --loader:.node=empty \
+  --outfile="${OUT_FILE}"
+
+echo "Built ${OUT_FILE}"
