@@ -1,4 +1,5 @@
-import { chmod, copyFile, mkdtemp, rm } from "node:fs/promises"
+import { chmod, copyFile, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
+import { spawnSync } from "node:child_process"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { Option, Schema } from "effect"
@@ -103,12 +104,23 @@ export function nodePtyPackage(target?: string) {
 }
 
 export async function downloadCliToResources(version = CLI_VERSION, dest = windowsify("resources/opencode-cli")) {
-  const { $ } = await import("bun")
   const cli = getCurrentCli()
   const directory = await mkdtemp(join(tmpdir(), "opencode-cli-"))
 
   try {
-    await $`bun install --no-save --cwd ${directory} ${`${cli.package}@${version}`} ${`--os=${cli.os}`} ${`--cpu=${cli.cpu}`}`
+    run("npm", [
+      "install",
+      "--prefix",
+      directory,
+      "--no-save",
+      "--ignore-scripts",
+      "--package-lock=false",
+      "--no-audit",
+      "--no-fund",
+      `--os=${cli.os}`,
+      `--cpu=${cli.cpu}`,
+      `${cli.package}@${version}`,
+    ])
     await copyCliToResources(join(directory, "node_modules", cli.package), dest)
   } finally {
     await rm(directory, { recursive: true, force: true })
@@ -132,11 +144,11 @@ async function copyCliToResources(pkg: string, dest: string) {
   await prepareCli(dest)
 
   const manifest = Option.getOrUndefined(
-    Schema.decodeUnknownOption(Manifest)(await Bun.file(join(pkg, "package.json")).text()),
+    Schema.decodeUnknownOption(Manifest)(await readFile(join(pkg, "package.json"), "utf8")),
   )
 
   if (!manifest) throw new Error(`Bundled CLI package has no version: ${pkg}`)
-  await Bun.write(versionFile(dest), manifest.version)
+  await writeFile(versionFile(dest), manifest.version)
 }
 
 export function versionFile(cli: string) {
@@ -144,15 +156,23 @@ export function versionFile(cli: string) {
 }
 
 async function prepareCli(dest: string) {
-  const { $ } = await import("bun")
-
   if (process.platform !== "win32") await chmod(dest, 0o755)
 
-  if (process.platform === "darwin") await $`codesign --force --sign - ${dest}`
+  if (process.platform === "darwin") run("codesign", ["--force", "--sign", "-", dest])
 }
 
 export function windowsify(path: string) {
   if (path.endsWith(".exe")) return path
 
   return `${path}${process.platform === "win32" ? ".exe" : ""}`
+}
+
+export function run(command: string, args: string[], cwd = process.cwd(), env = process.env) {
+  const result = spawnSync(command, args, { cwd, env, stdio: "inherit" })
+  if (result.error) throw result.error
+  if (result.status !== 0) throw new Error(`${command} exited with status ${result.status ?? "unknown"}`)
+}
+
+export function runNodeScript(script: string, args: string[] = [], cwd = process.cwd()) {
+  run(process.execPath, ["--import=tsx", script, ...args], cwd)
 }

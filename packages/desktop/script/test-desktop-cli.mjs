@@ -17,7 +17,6 @@ try {
     format: "esm",
     outExtension: { ".js": ".mjs" },
     outdir: output,
-    external: ["bun"],
   })
 
   const result = spawnSync(

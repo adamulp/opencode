@@ -1,4 +1,5 @@
 import { gzipSync } from "node:zlib"
+import { readFile } from "node:fs/promises"
 import type { BunPlugin } from "bun"
 import { Effect, Schema } from "effect"
 import { ModelsDev } from "../src/models-dev"
@@ -84,7 +85,7 @@ export function compiledModelsSnapshotModule(compiled: ModelsDev.CompiledSnapsho
 
 export async function bundledModelsSnapshot() {
   const file = process.env.OPENCODE_MODELS_SNAPSHOT
-  const { compiled, providers } = await compile(await Bun.file(file ?? committedSnapshot).text())
+  const { compiled, providers } = await compile(await readFile(file ?? committedSnapshot, "utf8"))
   if (file) {
     if (providers < MINIMUM_PROVIDERS)
       throw new Error(`models.dev catalog has ${providers} providers, expected at least ${MINIMUM_PROVIDERS}`)

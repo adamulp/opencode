@@ -33,8 +33,8 @@ const packaged = {
 
 // The dev command prints every step of a cold start.
 const dev = {
-  "script.root": { match: "$ bun --cwd packages/desktop dev" },
-  "script.desktop": { match: "$ bun run script/dev.ts" },
+  "script.root": { match: "$ pnpm --dir packages/desktop dev" },
+  "script.desktop": { match: "$ node --import=tsx --experimental-vm-modules script/dev.ts" },
   prepared: { match: "Copied dev icons from" },
   "bundle.main": { match: "electron main process built successfully" },
   "bundle.preload": { match: "electron preload scripts built successfully" },
@@ -60,8 +60,8 @@ export default bench({
     // Right after an install the driver and Chromium have compiled none of the app's shaders: every launch starts
     // with empty GPU shader caches.
     install: app("opencode", { gpuCache: "cold" }),
-    // A contributor's `bun dev:desktop` in each variant's checkout, isolated under the launch's home.
-    dev: command("bun dev:desktop", {
+    // A contributor's `pnpm dev:desktop` in each variant's checkout, isolated under the launch's home.
+    dev: command("pnpm dev:desktop", {
       unset: ["OPENCODE_*", "OTEL_*", "SENTRY_*"],
       env: {
         OPENCODE_CONFIG_DIR: "{home}/config",
@@ -71,9 +71,6 @@ export default bench({
         OPENCODE_DESKTOP_TEST_ROOT: "{home}",
         OPENCODE_DESKTOP_REMOTE_DEBUGGING_PORT: "0",
         OPENCODE_DESKTOP_DISABLE_PROTOCOL_REGISTRATION: "1",
-        // The test root moves XDG_CACHE_HOME, which would make every start transpile the source CLI
-        // from scratch; a contributor's dev start reuses Bun's own cache.
-        BUN_RUNTIME_TRANSPILER_CACHE_PATH: process.env.BUN_RUNTIME_TRANSPILER_CACHE_PATH ?? bunTranspilerCache(),
       },
     }),
   },
@@ -112,7 +109,7 @@ export default bench({
       targets: ["install"],
       launch: { until: composer, milestones: packaged },
     },
-    // `bun dev:desktop` with Vite's caches and the built output deleted.
+    // `pnpm dev:desktop` with Vite's caches and the built output deleted.
     "dev start to Home": {
       primary: "launch.ready",
       targets: ["dev"],
@@ -212,12 +209,3 @@ process.on("exit", () => {
     else process.kill(pid)
   }
 })
-
-// Bun's default location for its runtime transpiler cache.
-function bunTranspilerCache() {
-  if (process.env.XDG_CACHE_HOME) return join(process.env.XDG_CACHE_HOME, "bun", "@t@")
-
-  if (process.platform === "darwin") return join(process.env.HOME ?? "", "Library", "Caches", "bun", "@t@")
-
-  return join(process.env.USERPROFILE ?? process.env.HOME ?? "", ".bun", "install", "cache", "@t@")
-}

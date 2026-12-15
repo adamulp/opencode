@@ -62,16 +62,16 @@ const make = Effect.fn("DesktopCli.resolve")(function* () {
   const cli = development
     ? {
         version,
-        command:
-          process.env.OPENCODE_DESKTOP_CLI_DEV_BUN === "1"
-            ? [
-                "bun",
-                "run",
-                "--cwd",
-                development,
-                "--define=OPENCODE_VERSION=process.env.OPENCODE_VERSION",
-                "src/index.ts",
-              ]
+        command: process.env.OPENCODE_DESKTOP_CLI_DEV_NODE
+          ? [
+              process.env.OPENCODE_DESKTOP_CLI_DEV_NODE,
+              "--experimental-ffi",
+              "--use-system-ca",
+              "--disable-warning=ExperimentalWarning",
+              development,
+            ]
+          : development.endsWith(".mjs")
+            ? ["node", development]
             : [development],
         binary: undefined,
       }

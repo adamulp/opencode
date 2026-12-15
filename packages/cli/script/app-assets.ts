@@ -1,5 +1,6 @@
-import { $ } from "bun"
+import { spawnSync } from "node:child_process"
 import path from "node:path"
+import { readFile } from "node:fs/promises"
 import { promisify } from "node:util"
 import { brotliCompress, constants } from "node:zlib"
 import { AppArchive } from "../src/app-archive"
@@ -8,12 +9,18 @@ import { collectFiles } from "./files"
 export async function buildAppArchive(channel: string, version: string, options?: { skipBuild?: boolean }) {
   if (options?.skipBuild) return AppArchive.encode([])
   const root = path.resolve(import.meta.dirname, "../../app")
-  await $`bun run build`.cwd(root).env({
-    ...process.env,
-    OPENCODE_CHANNEL: channel,
-    VITE_OPENCODE_SERVER_MODE: "origin",
-    VITE_OPENCODE_VERSION: version,
+  const result = spawnSync("pnpm", ["run", "build"], {
+    cwd: root,
+    env: {
+      ...process.env,
+      OPENCODE_CHANNEL: channel,
+      VITE_OPENCODE_SERVER_MODE: "origin",
+      VITE_OPENCODE_VERSION: version,
+    },
+    stdio: "inherit",
   })
+  if (result.error) throw result.error
+  if (result.status !== 0) throw new Error(`App build exited with status ${result.status ?? "unknown"}`)
   return AppArchive.encode(
     await Promise.all(
       (await collectFiles(path.join(root, "dist")))
@@ -21,7 +28,7 @@ export async function buildAppArchive(channel: string, version: string, options?
         .filter((key) => !key.endsWith(".map"))
         .toSorted()
         .map(async (key) => {
-          const body = Buffer.from(await Bun.file(path.join(root, "dist", key)).arrayBuffer())
+          const body = await readFile(path.join(root, "dist", key))
           // Independent entries let the server materialize only assets the browser requests.
           return [key, await compress(body, channel)] as const
         }),

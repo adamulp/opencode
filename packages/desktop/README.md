@@ -58,7 +58,7 @@ and `SENTRY_*` environment removed), so it never touches the developer's app, pr
 | launch to a restored tab        | Profile kept; the first launch's onboarding draft is restored.                      | The composer |
 | launch to Home, service stopped | Profile kept; the desktop spawns its service.                                       | Home         |
 | first launch                    | No profile or GPU shader caches: right after an install, onboarding opens a draft.  | The composer |
-| dev start to Home               | `bun dev:desktop` with Vite's caches and `out` deleted.                             | Home         |
+| dev start to Home               | `pnpm dev:desktop` with Vite's caches and `out` deleted.                            | Home         |
 
 ```bash
 # A returning user's launches of two packaged builds (pack each with OPENCODE_CHANNEL=beta or prod), or two installed

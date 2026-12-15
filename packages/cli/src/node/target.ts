@@ -1,5 +1,7 @@
 const platforms = ["darwin", "linux", "win32"] as const
 
+export const NODE_VERSION = "26.4.0"
+
 export type NodeTarget = ReturnType<typeof nodeTarget>
 
 export function nodeTarget(platform: string, arch: string) {

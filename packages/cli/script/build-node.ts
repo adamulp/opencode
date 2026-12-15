@@ -1,4 +1,4 @@
-#!/usr/bin/env bun
+#!/usr/bin/env -S node --import=tsx
 
 import { spawnSync } from "node:child_process"
 import { createHash } from "node:crypto"
@@ -11,13 +11,12 @@ import { embed } from "@opencode/script/highlights"
 import pkg from "../package.json"
 import { collectNodeAssets, copyNodeAssets, hashNodeAssets, seaAssetMap } from "./node-assets"
 import { appArchiveAsset, mainConfig } from "../vite.node.config"
-import { nodeExecArgv, nodeTarget, type NodeTarget } from "../src/node/target"
+import { NODE_VERSION, nodeExecArgv, nodeTarget, type NodeTarget } from "../src/node/target"
 import { buildAppArchive } from "./app-assets"
 import { verifyArtifact } from "./verify-artifact"
 import { NativeArch } from "../../../script/native-arch"
 import { bundledModelsSnapshot, compiledModelsSnapshotModule } from "../../core/script/models-snapshot"
 
-const NODE_VERSION = "26.4.0"
 const dir = path.resolve(import.meta.dirname, "..")
 const outdir = path.resolve(
   dir,
@@ -29,7 +28,6 @@ if (outdir === path.join(dir, "dist-node")) {
 }
 const bundleOnly = process.argv.includes("--bundle-only")
 const single = process.argv.includes("--single")
-const skipInstall = process.argv.includes("--skip-install")
 const appArchiveOnly = process.argv.includes("--app-archive-only")
 const highlights = Script.preview ? undefined : embed(process.env.OPENCODE_RELEASE_NOTES)
 const requestedArchive = process.env.OPENCODE_APP_ARCHIVE
@@ -49,7 +47,6 @@ const targets = requested
     : allTargets
 
 process.chdir(dir)
-if (!skipInstall) run(process.execPath, ["install", "--os=*", "--cpu=*"])
 if (appArchiveOnly) {
   if (!archivePath) throw new Error("--app-archive-only requires OPENCODE_APP_ARCHIVE")
   await mkdir(path.dirname(archivePath), { recursive: true })
@@ -64,7 +61,7 @@ if (!bundleOnly && targets.some((target) => target.platform === "darwin" && targ
   throw new Error("Node 26.4 SEA does not support macOS x64")
 }
 const modelsSnapshot = compiledModelsSnapshotModule(await bundledModelsSnapshot())
-const appArchive = archivePath ? await Bun.file(archivePath).bytes() : await buildAppArchive(Script.channel, Script.version)
+const appArchive = archivePath ? await readFile(archivePath) : await buildAppArchive(Script.channel, Script.version)
 if (!bundleOnly) await rm(outdir, { recursive: true, force: true })
 const builder =
   !bundleOnly || targets.some((target) => target.platform === process.platform && target.arch === process.arch)

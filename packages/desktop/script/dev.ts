@@ -1,5 +1,5 @@
-import { $ } from "bun"
-import { Database } from "bun:sqlite"
+import { spawn, spawnSync } from "node:child_process"
+import { DatabaseSync } from "node:sqlite"
 import { Option, Schema } from "effect"
 import { createHash } from "node:crypto"
 import {
@@ -16,8 +16,9 @@ import {
 import { constants, homedir, hostname, setPriority, tmpdir } from "node:os"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
+import { NODE_VERSION } from "../../cli/src/node/target"
 import { prepareDevElectron } from "./dev-electron"
-import { downloadCliToResources, getCurrentCli, windowsify } from "./utils"
+import { downloadCliToResources, getCurrentCli, run, runNodeScript, windowsify } from "./utils"
 
 type ServerSource = { type: "build" } | { type: "download"; version: string }
 
@@ -38,10 +39,8 @@ async function main() {
 }
 
 async function prepareDesktop() {
-  await Promise.all([
-    $`bun run install-electron`,
-    $`bun ./script/copy-icons.ts ${process.env.OPENCODE_CHANNEL ?? "dev"}`,
-  ])
+  run("pnpm", ["exec", "install-electron"])
+  runNodeScript(join(import.meta.dirname, "copy-icons.ts"), [process.env.OPENCODE_CHANNEL ?? "dev"])
 
   if (process.platform === "darwin") process.env.ELECTRON_EXEC_PATH = await prepareDevElectron()
 }
@@ -81,7 +80,7 @@ async function prepareServer(source: ServerSource) {
   process.env.OPENCODE_DESKTOP_CLI_DEV = await buildDevelopmentCli()
 
   if (process.platform !== "win32") return
-  process.env.OPENCODE_DESKTOP_WSL_CLI_BUILD = join(import.meta.dirname, "../../cli/script/build.ts")
+  process.env.OPENCODE_DESKTOP_WSL_CLI_BUILD = join(import.meta.dirname, "../../cli/script/build-node.ts")
   process.env.OPENCODE_DESKTOP_WSL_CLI_OUTPUT = join(import.meta.dirname, "../resources/opencode-cli-wsl")
 }
 
@@ -93,13 +92,22 @@ async function buildDevelopmentCli() {
     throw new Error(`Cannot run the ${target.target} development CLI on ${process.platform}/${process.arch}`)
   }
 
-  if (target.distribution === "cli") {
-    process.env.OPENCODE_DESKTOP_CLI_DEV_BUN = "1"
-    return cli
-  }
+  const bundleOnly = target.distribution === "cli"
+  run("pnpm", ["--dir", cli, "run", "build:node", "--", "--single", ...(bundleOnly ? ["--bundle-only"] : [])])
 
-  process.env.OPENCODE_DESKTOP_CLI_DEV_BUN = "0"
-  await $`bun run --cwd ${cli} build:node --single`
+  if (bundleOnly) {
+    const bundle = join(cli, "dist-node/opencode.mjs")
+    if (!existsSync(bundle)) throw new Error(`Node CLI bundle was not produced: ${bundle}`)
+    const node = join(
+      cli,
+      ".cache/node",
+      `node-v${NODE_VERSION}-${target.os === "win32" ? "win" : target.os}-${target.cpu}`,
+      target.os === "win32" ? "node.exe" : "bin/node",
+    )
+    if (!existsSync(node)) throw new Error(`Node ${NODE_VERSION} runtime was not downloaded: ${node}`)
+    process.env.OPENCODE_DESKTOP_CLI_DEV_NODE = node
+    return bundle
+  }
 
   const executable = join(
     cli,
@@ -118,20 +126,20 @@ async function buildDevelopmentCli() {
 // lowers its disk and memory priority on Windows; below-normal still delayed the window by seconds.
 function buildWebUi() {
   const started = performance.now()
-
-  const build = Bun.spawn(["bun", "run", "build"], {
+  const child = spawn("pnpm", ["run", "build"], {
     cwd: join(import.meta.dirname, "../../app"),
     env: { ...process.env, VITE_OPENCODE_SERVER_MODE: "origin" },
-    stdio: ["ignore", "ignore", "ignore"],
+    stdio: "ignore",
   })
 
-  setPriority(build.pid, constants.priority.PRIORITY_LOW)
-  build.unref()
-  void build.exited.then((code) =>
+  if (child.pid) setPriority(child.pid, constants.priority.PRIORITY_LOW)
+  child.unref()
+  child.on("error", (error) => console.error("Pairing web UI build failed", error))
+  child.on("close", (code) =>
     console.log(
       code === 0
         ? `Built the pairing web UI in ${((performance.now() - started) / 1000).toFixed(1)} s`
-        : `Pairing web UI build failed with code ${code}; run 'bun run --cwd packages/app build' to see why`,
+        : `Pairing web UI build failed with code ${code}; run 'pnpm --dir packages/app build' to see why`,
     ),
   )
 }
@@ -227,7 +235,7 @@ function cloneLockedDevProfile() {
 
   if (existsSync(sourceDb)) {
     for (const suffix of ["", "-wal", "-shm"]) rmSync(`${cloneDb}${suffix}`, { force: true })
-    const db = new Database(sourceDb, { readonly: true })
+    const db = new DatabaseSync(sourceDb, { readOnly: true })
     db.exec(`VACUUM INTO ${JSON.stringify(cloneDb.replaceAll("\\", "/"))}`)
     db.close()
   }
@@ -258,11 +266,13 @@ function cloneLockedDevProfile() {
 }
 
 async function startDesktop(args: string[]) {
-  // Bun's implicit spawn environment omits values set during preparation.
-  process.exitCode = await Bun.spawn(
-    ["node", fileURLToPath(new URL("../bin/electron-vite.js", import.meta.resolve("electron-vite"))), "dev", ...args],
-    { env: process.env, stdio: ["inherit", "inherit", "inherit"] },
-  ).exited
+  const executable = fileURLToPath(new URL("../bin/electron-vite.js", import.meta.resolve("electron-vite")))
+  const result = spawnSync(process.execPath, [executable, "dev", ...args], {
+    env: process.env,
+    stdio: "inherit",
+  })
+  if (result.error) throw result.error
+  process.exitCode = result.status ?? 1
 }
 
 await main()

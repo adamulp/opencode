@@ -17,7 +17,6 @@ import { AISDKNative } from "./aisdk-native.js"
 import { Provider } from "./provider.js"
 import { Variant } from "./variant.js"
 import { KV } from "./kv.js"
-import { bundled } from "./models-dev/bundled.js"
 import { isV1, toV2 } from "./models-dev/v1.js"
 
 // Only the fields opencode reads are decoded. Unknown keys are ignored, and a model that
@@ -783,8 +782,10 @@ const bundledSnapshot = Effect.suspend(() => {
     bundledCache.value = undefined
   }
   if (bundledCache.value) return Effect.succeed(bundledCache.value)
-  const load = typeof bundled === "string" ? decodeSnapshot(bundled) : decodeCompiledSnapshot(bundled, day)
-  return load.pipe(Effect.tap((snapshot) => Effect.sync(() => (bundledCache.value = snapshot))))
+  return Effect.flatMap(Effect.promise(() => import("./models-dev/bundled.js")), ({ bundled }) => {
+    const load = typeof bundled === "string" ? decodeSnapshot(bundled) : decodeCompiledSnapshot(bundled, day)
+    return load.pipe(Effect.tap((snapshot) => Effect.sync(() => (bundledCache.value = snapshot))))
+  })
 })
 
 // Versioned so an entry cached for another catalog query or format is never read: v1 was the v1 API, v2 had no

@@ -16,13 +16,13 @@
     "./server-process": "./src/server-process.ts"
   },
   "scripts": {
-    "build": "bun run script/build.ts",
-    "build:node": "bun run script/build-node.ts",
-    "pack": "bun run script/pack.ts",
+    "build": "pnpm run build:node",
+    "build:node": "node --import=tsx script/build-node.ts",
+    "pack": "node --import=tsx script/pack.ts",
     "pack:docker": "chmod +x dist/cli-linux-*-musl/bin/opencode && mkdir -p ../../dist/docker && docker buildx build --platform linux/amd64,linux/arm64 --output type=oci,dest=../../dist/docker/opencode-image.tar .",
-    "dev": "bun run src/index.ts",
+    "dev": "node --import=tsx src/index.ts",
     "test": "bun test --timeout 30000 --only-failures --parallel=2 --no-isolate",
-    "typecheck": "bun check --no-script -b",
+    "typecheck": "pnpm run typecheck:tsc",
     "typecheck:tsc": "tsc -b"
   },
   "dependencies": {

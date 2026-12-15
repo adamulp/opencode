@@ -1,15 +1,15 @@
-#!/usr/bin/env bun
-import { $ } from "bun"
+#!/usr/bin/env -S node --import=tsx
+import { spawnSync } from "node:child_process"
 import pkg from "../package.json"
 import { Script } from "@opencode/script"
 import { archiveDir, npmDir } from "@opencode/script/pack"
-import { existsSync } from "fs"
-import { chmod, mkdir, rm, utimes } from "node:fs/promises"
+import { existsSync } from "node:fs"
+import { chmod, mkdir, readFile, readdir, rm, stat, utimes, writeFile } from "node:fs/promises"
 import path from "node:path"
 
 // Packs the built CLI (dist/) into npm tarballs in dist/npm and standalone archives in dist/archives at
 // the repository root. The release workflow signs the macOS and Windows packages and archives afterwards.
-const dir = path.resolve(import.meta.dir, "..")
+const dir = path.resolve(import.meta.dirname, "..")
 const root = path.join(dir, "dist")
 process.chdir(dir)
 await mkdir(npmDir, { recursive: true })
@@ -45,11 +45,15 @@ async function packDistribution(input: {
   archive: (target: string) => boolean
 }) {
   const binaries: Record<string, string> = {}
-  for (const filepath of new Bun.Glob("*/package.json").scanSync({ cwd: input.root })) {
-    const item = await Bun.file(`${input.root}/${filepath}`).json()
+  for (const entry of await readdir(input.root, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue
+    const filepath = path.join(input.root, entry.name, "package.json")
+    if (!existsSync(filepath)) continue
+    const item = JSON.parse(await readFile(filepath, "utf8")) as { name: string; version: string }
     if (!item.name.startsWith(input.packagePrefix)) continue
     binaries[item.name] = item.version
   }
+  if (Object.keys(binaries).length === 0) return
   console.log(input.name, "binaries", binaries)
   const versions = new Set(Object.values(binaries))
   if (versions.size > 1) throw new Error(`Binary package versions do not match for ${input.name}`)
@@ -57,9 +61,11 @@ async function packDistribution(input: {
   if (!version) throw new Error(`No binary packages found for ${input.name}`)
   if (version !== Script.version) throw new Error(`Expected ${Script.version}, got ${version} for ${input.name}`)
 
-  await $`mkdir -p ${input.root}/${input.name}/bin`
-  await $`cp ./script/postinstall.mjs ${input.root}/${input.name}/postinstall.mjs`
-  await Bun.file(`${input.root}/${input.name}/bin/${input.command}.exe`).write(
+  await mkdir(path.join(input.root, input.name, "bin"), { recursive: true })
+  await writeFile(path.join(input.root, input.name, "postinstall.mjs"), await readFile("./script/postinstall.mjs"))
+  const stub = path.join(input.root, input.name, "bin", `${input.command}.exe`)
+  await writeFile(
+    stub,
     [
       `echo "Error: ${input.name}'s postinstall script was not run." >&2`,
       'echo "" >&2',
@@ -69,7 +75,9 @@ async function packDistribution(input: {
       "",
     ].join("\n"),
   )
-  await Bun.file(`${input.root}/${input.name}/package.json`).write(
+  await chmod(stub, 0o755)
+  await writeFile(
+    path.join(input.root, input.name, "package.json"),
     JSON.stringify(
       {
         name: input.name,
@@ -108,14 +116,14 @@ async function packDistribution(input: {
 }
 
 async function pack(directory: string) {
-  if (process.platform !== "win32") await $`chmod -R 755 .`.cwd(directory)
-  await $`bun pm pack --destination ${npmDir}`.cwd(directory)
+  run("pnpm", ["pack", "--pack-destination", npmDir], directory)
 }
 
 async function archive(bin: string, target: string, binary: string) {
   const executable = `${binary}${target.startsWith("windows-") ? ".exe" : ""}`
   const source = path.join(bin, executable)
-  if (!(await Bun.file(source).exists()) || !Bun.file(source).size) throw new Error(`Missing binary: ${source}`)
+  if (!(await stat(source).then((item) => item.isFile() && item.size > 0, () => false)))
+    throw new Error(`Missing binary: ${source}`)
   // GitHub artifact downloads lose execute bits. Fixed timestamps make retries reproducible.
   await chmod(source, 0o755)
   await utimes(source, new Date("1980-01-01T00:00:00Z"), new Date("1980-01-01T00:00:00Z"))
@@ -123,8 +131,14 @@ async function archive(bin: string, target: string, binary: string) {
   const output = path.join(archiveDir, `${binary}-${target}.${extension}`)
   await rm(output, { force: true })
   if (extension === "tar.gz") {
-    await $`tar --mtime=@0 --owner=0 --group=0 --numeric-owner -czf ${output} -C ${bin} ${executable}`
+    run("tar", ["--mtime=@0", "--owner=0", "--group=0", "--numeric-owner", "-czf", output, "-C", bin, executable])
   }
-  if (extension === "zip") await $`zip -X -q ${output} ${executable}`.cwd(bin)
+  if (extension === "zip") run("zip", ["-X", "-q", output, executable], bin)
   return output
+}
+
+function run(command: string, args: readonly string[], cwd?: string) {
+  const result = spawnSync(command, args, { cwd, stdio: "inherit" })
+  if (result.error) throw result.error
+  if (result.status !== 0) throw new Error(`${command} exited with status ${result.status ?? "unknown"}`)
 }

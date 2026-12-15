@@ -51,6 +51,14 @@ function runtimeRequirePlugin(): Plugin {
     name: "opencode:runtime-require",
     enforce: "pre",
     transform(code, id) {
+      if (id.includes("@silvia-odwyer/photon-node") && id.endsWith("/photon_rs.js")) {
+        const transformed = code.replace(
+          "const path = require('path').join(__dirname, 'photon_rs_bg.wasm');",
+          "const path = process.env.OPENCODE_PHOTON_WASM_PATH ?? require('path').join(__dirname, 'photon_rs_bg.wasm');",
+        )
+        if (transformed === code) this.error("Failed to rewrite Photon's WASM loader")
+        return transformed
+      }
       if (!id.endsWith("turndown/lib/turndown.es.js")) return
       const transformed = code.replace("    var domino = require('@mixmark-io/domino');", "")
       if (transformed === code) this.error("Failed to rewrite Turndown's Domino require")

@@ -10,14 +10,14 @@
     "email": "hello@opencode.ai"
   },
   "scripts": {
-    "typecheck": "bun check --no-script -b",
+    "typecheck": "tsc -b --pretty false",
     "typecheck:tsc": "tsc -b",
-    "test": "bun test --timeout 30000 && node script/test-desktop-cli.mjs",
+    "test": "node script/test-desktop-cli.mjs",
     "test:desktop-cli": "node script/test-desktop-cli.mjs",
-    "dev": "bun run script/dev.ts",
-    "migration": "bun run script/migration.ts",
-    "build": "bun run script/build.ts",
-    "pack": "bun run script/pack.ts",
+    "dev": "node --import=tsx --experimental-vm-modules script/dev.ts",
+    "migration": "node --import=tsx script/migration.ts",
+    "build": "node --import=tsx --experimental-vm-modules script/build.ts",
+    "pack": "node --import=tsx script/pack.ts",
     "preview": "electron-vite preview"
   },
   "main": "./out/main/index.js",

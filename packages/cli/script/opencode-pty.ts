@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto"
-import { readFile } from "node:fs/promises"
+import { access, readFile } from "node:fs/promises"
 import { createRequire } from "node:module"
 import path from "node:path"
 
@@ -35,7 +35,16 @@ export async function resolveOpencodePty(target: Target): Promise<OpencodePtyAss
     !local && signedRoot && target.platform === "win32"
       ? path.resolve(signedRoot, "opencode-pty", `win32-${target.arch}`, "opencode-pty.exe")
       : undefined
-  if (signed && !(await Bun.file(signed).exists())) {
+  if (
+    signed &&
+    !(await access(signed).then(
+      () => true,
+      (error: NodeJS.ErrnoException) => {
+        if (error.code === "ENOENT") return false
+        throw error
+      },
+    ))
+  ) {
     throw new Error(`Missing signed opencode-pty helper for win32-${target.arch}: ${signed}`)
   }
   const source = local
